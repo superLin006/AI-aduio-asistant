@@ -1,0 +1,4 @@
+# 构建产物与本地模型资产
+build/
+models/*
+!models/README.md

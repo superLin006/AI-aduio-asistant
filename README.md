@@ -7,7 +7,7 @@ Sophon BM1684X 和 Qwen3-ASR-0.6B 的纯 C++ Linux SDK。
 
 ```text
 apps/      可运行应用与演示（android = Kotlin 应用；android-kws-demo = “小慧”CPU 唤醒词；
-           rk3588-speaker-demo = RK3588 声纹）
+           rk3588-speaker-demo = RK3588 声纹；rk-kws-demo = RK3588/RK3576 小慧唤醒）
 sdk/       C++17 SDK（include/ + src/ + tests/）及其 CLI 程序（cli/）
 tools/     构建 / 运行 / 评测 / 数据脚本（build/ run/ eval/ data/）
 assets/    无密钥配置模板与模型资产索引（configs/ models/）
@@ -84,6 +84,24 @@ BOARD_PASS=... sh deploy.sh # 部署 + 板端 demo（离线：注册→识别→
 长流实测有漏检，详见 demo README），麦克风采集链路已验证。
 第二款声纹模型 CAM++（`models/campplus_T300_fp.rknn`）同口径通过（7/7 + 拒绝 2/2），
 单窗 32.7 ms（ERes2NetV2 为 111–120 ms）；交付包见 `delivery/`。
+
+## Linux / RK3588 + RK3576 语音唤醒（KWS）
+
+`apps/rk-kws-demo/` 一个源码工程产出两个平台的 “小慧” 唤醒交付包，支持
+**CPU（ONNX Runtime）与 RKNPU（RKNN）双模式**：
+
+```sh
+cd apps/rk-kws-demo
+sh tools/prepare_models.sh
+python tools/convert_kws_rknn.py --platform rk3588   # 或 rk3576
+sh build.sh rk3588
+PLATFORM=rk3588 BOARD_PASS=... sh deploy.sh          # 部署 + 板端验收
+```
+
+RK3588 实测（16 条 TTS 唤醒 + 8 条负样本）：CPU 与 RKNN 均 **16/16 检出、0/8 误触发**；
+CPU RTF≈0.04、RKNN≈0.20（3.3M 小模型，NPU 固定开销更大，默认 CPU）。RK3576 无板卡，
+代码/运行库同源、模型已按 `rk3576` 预转，交付包内标注未实测。详见
+[`apps/rk-kws-demo/README.md`](apps/rk-kws-demo/README.md)。
 
 ## 模型策略
 

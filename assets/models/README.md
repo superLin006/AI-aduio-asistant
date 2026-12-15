@@ -30,6 +30,19 @@ The VAD RKNN model can also be regenerated with
 `sherpa-onnx/scripts/silero_vad/v4/export-rknn.py` or downloaded from the
 `sherpa-onnx` release tag `asr-models` (`silero-vad-v4-rk3588.rknn`).
 
+## RK3588 / RK3576 KWS demo (`apps/rk-kws-demo`)
+
+| Asset | Location | Notes |
+|---|---|---|
+| CPU ONNX model (小慧) | `apps/rk-kws-demo/models/onnx/` | `encoder.int8.onnx` / `decoder.onnx` / `joiner.int8.onnx` / `tokens.txt`; downloaded by `tools/prepare_models.sh` from ModelScope `pkufool/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01` |
+| RKNN conversion source | `apps/rk-kws-demo/models/onnx_fp32/` | FP32 encoder/decoder/joiner (encoder/joiner are Git LFS pointers upstream; prepared script downloads the real files) |
+| RKNN models | `apps/rk-kws-demo/models/rknn/{rk3588,rk3576}/` | fp16, toolkit 2.3.2; encoder keeps sherpa metadata `T=45`, `decode_chunk_len=32`; decoder input int64 |
+| Wake/negative audio | `apps/rk-kws-demo/wavs/` | 16 TTS “小慧” clips + 7 upstream speech negatives + 1 s silence |
+| Delivery packages | `delivery/rk{3588,3576}-kws-demo.tar.gz` | built by `apps/rk-kws-demo/packaging/make_delivery.sh` |
+
+RK3588 实测（172.16.40.116）：CPU 与 RKNN 均 16/16 唤醒、0/8 误触发；
+CPU RTF≈0.04、RKNN≈0.20。RK3576 无板卡，模型已按 `rk3576` 预转、未实测。
+
 ## Asset index (all locations)
 
 | Asset | Location | Committed |
@@ -38,6 +51,8 @@ The VAD RKNN model can also be regenerated with
 | Android VAD | `apps/android/app/src/main/assets/silero_vad.onnx` | yes |
 | Android runtime libs | `apps/android/app/src/main/jniLibs/arm64-v8a/{libonnxruntime,librknnrt,libsherpa-onnx-jni}.so` | yes (~26 MB) |
 | KWS demo assets | `apps/android-kws-demo/app/src/main/assets/kws-wenetspeech/` | yes |
+| RK KWS ONNX + RKNN | `apps/rk-kws-demo/models/{onnx,onnx_fp32,rknn}/` | no (downloaded/converted) |
+| RK KWS wake/negative audio | `apps/rk-kws-demo/wavs/` | yes (TTS + upstream) |
 | RK3588 demo VAD | `apps/rk3588-speaker-demo/models/silero_vad.{onnx,rknn}` | yes (small) |
 | RK3588 speaker models | `apps/rk3588-speaker-demo/models/{eres2netv2,campplus}_T300_fp.rknn` | no (built/downloaded) |
 | Speaker eval audio | `.cache/models/speaker_eval/wav16k` (TTS), `apps/rk3588-speaker-demo/wavs/` (real) | no / yes |
