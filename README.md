@@ -7,7 +7,8 @@ Sophon BM1684X 和 Qwen3-ASR-0.6B 的纯 C++ Linux SDK。
 
 ```text
 apps/      可运行应用与演示（android = Kotlin 应用；android-kws-demo = “小慧”CPU 唤醒词；
-           rk3588-speaker-demo = RK3588 声纹；rk-kws-demo = RK3588/RK3576 小慧唤醒）
+           rk3588-speaker-demo = RK3588 声纹；rk-kws-demo = RK3588/RK3576 小慧唤醒；
+           bm1684x-kws-demo = BM1684X 多关键词触发 SDK（CPU））
 sdk/       C++17 SDK（include/ + src/ + tests/）及其 CLI 程序（cli/）
 tools/     构建 / 运行 / 评测 / 数据脚本（build/ run/ eval/ data/）
 assets/    无密钥配置模板与模型资产索引（configs/ models/）
